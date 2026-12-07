@@ -1,0 +1,26 @@
+[
+  {
+    "id": "1l",
+    "label": "Авто 1 — слева",
+    "content": "car1_left",
+    "destination": "/"
+  },
+  {
+    "id": "1r",
+    "label": "Авто 1 — справа",
+    "content": "car1_right",
+    "destination": "/"
+  },
+  {
+    "id": "2l",
+    "label": "Авто 2 — слева",
+    "content": "car2_left",
+    "destination": "/"
+  },
+  {
+    "id": "2r",
+    "label": "Авто 2 — справа",
+    "content": "car2_right",
+    "destination": "/"
+  }
+]
