@@ -5,7 +5,7 @@ const PHONE_DISPLAY = "+7 916 712-73-06";
 const PHONE_HREF = "tel:+79167127306";
 const MAX_HREF = "https://max.ru/u/f9LHodD0cOI_qf3LXsnjJrhrQP1KGWSV8M01vyrAEtwN22MUaYWCjDGCd6U";
 
-const countries = [
+const markets = [
   {
     title: "Авто из Японии",
     code: "JAPAN",
@@ -22,7 +22,15 @@ const countries = [
     flag: "cn",
     accent: "bg-[#de2910]",
   },
-];
+  {
+    title: "Авто из наличия",
+    code: "RUSSIA",
+    href: "/in-stock",
+    description: "Автомобили, которые уже находятся в России.",
+    flag: "ru",
+    accent: "bg-linear-to-r from-white via-[#0039a6] to-[#d52b1e]",
+  },
+] as const;
 
 const capabilities = [
   {
@@ -69,17 +77,30 @@ const infoLinks = [
   },
 ];
 
-function Flag({ type }: { type: "jp" | "cn" }) {
+function Flag({ type }: { type: (typeof markets)[number]["flag"] }) {
+  if (type === "ru") {
+    return (
+      <div
+        aria-hidden="true"
+        className="grid h-12 w-16 grid-rows-3 overflow-hidden rounded-xl shadow-sm ring-1 ring-white/20"
+      >
+        <div className="bg-white" />
+        <div className="bg-[#0039a6]" />
+        <div className="bg-[#d52b1e]" />
+      </div>
+    );
+  }
+
   if (type === "jp") {
     return (
-      <div className="flex h-12 w-16 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+      <div aria-hidden="true" className="flex h-12 w-16 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
         <div className="h-6 w-6 rounded-full bg-[#bc002d]" />
       </div>
     );
   }
 
   return (
-    <div className="relative h-12 w-16 overflow-hidden rounded-xl bg-[#de2910] shadow-sm ring-1 ring-white/20">
+    <div aria-hidden="true" className="relative h-12 w-16 overflow-hidden rounded-xl bg-[#de2910] shadow-sm ring-1 ring-white/20">
       <div className="absolute left-3 top-2 text-lg leading-none text-[#ffde00]">★</div>
       <div className="absolute left-8 top-2 text-[7px] leading-none text-[#ffde00]">★</div>
       <div className="absolute left-9 top-5 text-[7px] leading-none text-[#ffde00]">★</div>
@@ -88,20 +109,20 @@ function Flag({ type }: { type: "jp" | "cn" }) {
   );
 }
 
-function MarketCard({ country }: { country: (typeof countries)[number] }) {
+function MarketCard({ market }: { market: (typeof markets)[number] }) {
   return (
-    <Link href={country.href} className="h-full">
+    <Link href={market.href} className="h-full">
       <article className="group relative flex h-full min-h-[245px] flex-col overflow-hidden rounded-[1.6rem] bg-[#07152f] p-6 text-white shadow-lg shadow-slate-300/40 transition hover:-translate-y-1 hover:shadow-xl">
-        <div className={`absolute inset-x-0 top-0 h-1 ${country.accent}`} />
+        <div className={`absolute inset-x-0 top-0 h-1 ${market.accent}`} />
         <div className="flex items-start justify-between gap-3">
-          <Flag type={country.flag as "jp" | "cn"} />
+          <Flag type={market.flag} />
           <span className="rounded-full bg-white/8 px-3 py-1 text-[9px] font-black uppercase tracking-[0.2em] text-white/45">
-            {country.code}
+            {market.code}
           </span>
         </div>
 
-        <h2 className="mt-6 text-2xl font-black tracking-[-0.045em] sm:text-3xl">{country.title}</h2>
-        <p className="mt-3 text-sm leading-6 text-white/62">{country.description}</p>
+        <h2 className="mt-6 text-2xl font-black tracking-[-0.045em] 2xl:text-3xl">{market.title}</h2>
+        <p className="mt-3 text-sm leading-6 text-white/62">{market.description}</p>
 
         <div className="mt-auto pt-6">
           <span className="inline-flex rounded-xl bg-white px-4 py-3 text-sm font-black text-[#07152f] transition group-hover:bg-[#ff2d3d] group-hover:text-white">
@@ -119,11 +140,11 @@ function HeroSection() {
       id="cars"
       className="rounded-[2rem] bg-white p-6 shadow-xl shadow-slate-200/70 ring-1 ring-slate-200 sm:p-8 lg:p-10"
     >
-      <div className="grid gap-7 lg:grid-cols-[1.15fr_0.85fr_0.85fr] lg:items-stretch">
-        <div className="flex flex-col justify-center lg:pr-3">
+      <div className="grid gap-7 xl:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] xl:items-stretch">
+        <div className="flex flex-col justify-center xl:pr-3">
           <div className="text-xs font-black uppercase tracking-[0.3em] text-[#ff2d3d]">Импорт автомобилей</div>
-          <h1 className="mt-3 max-w-3xl text-4xl font-black leading-[0.98] tracking-[-0.055em] text-[#07152f] sm:text-5xl lg:text-[52px]">
-            Автомобиль из Японии или Китая — понятно до покупки
+          <h1 className="mt-3 max-w-3xl text-4xl font-black leading-[0.98] tracking-[-0.055em] text-[#07152f] sm:text-5xl 2xl:text-[52px]">
+            Авто в наличии и под заказ из Японии и Китая
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-7 text-slate-500 sm:text-lg sm:leading-8">
             Реальные предложения, данные автомобилей, статистика продаж и автоматический расчёт стоимости.
@@ -150,9 +171,11 @@ function HeroSection() {
           </div>
         </div>
 
-        {countries.map((country) => (
-          <MarketCard key={country.title} country={country} />
-        ))}
+        <div className="grid gap-4 md:grid-cols-3 2xl:gap-6">
+          {markets.map((market) => (
+            <MarketCard key={market.href} market={market} />
+          ))}
+        </div>
       </div>
     </section>
   );
