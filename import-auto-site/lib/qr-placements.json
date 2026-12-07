@@ -1,26 +1,26 @@
 [
   {
     "id": "1l",
-    "label": "Авто 1 — слева",
+    "label": "Toyota Raize Z 2026 — слева",
     "content": "car1_left",
-    "destination": "/"
+    "destination": "/in-stock/toyota-raize-z-2026"
   },
   {
     "id": "1r",
-    "label": "Авто 1 — справа",
+    "label": "Toyota Raize Z 2026 — справа",
     "content": "car1_right",
-    "destination": "/"
+    "destination": "/in-stock/toyota-raize-z-2026"
   },
   {
     "id": "2l",
-    "label": "Авто 2 — слева",
+    "label": "Honda Stepwgn RP6 2024 — слева",
     "content": "car2_left",
-    "destination": "/"
+    "destination": "/in-stock/honda-stepwgn-rp6-2024"
   },
   {
     "id": "2r",
-    "label": "Авто 2 — справа",
+    "label": "Honda Stepwgn RP6 2024 — справа",
     "content": "car2_right",
-    "destination": "/"
+    "destination": "/in-stock/honda-stepwgn-rp6-2024"
   }
 ]
