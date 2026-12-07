@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PublicSiteHeader from "@/components/PublicSiteHeader";
+import StockPhotoCarousel from "@/components/StockPhotoCarousel";
 import stories from "@/lib/in-stock-stories.json";
 import { stockVehiclePath, stockVehicles } from "@/lib/in-stock-vehicles";
 
@@ -14,7 +15,14 @@ type StoryBlock =
   | { type: "list"; items: string[] }
   | { type: "table"; header: string[]; rows: string[][] }
   | { type: "gallery"; images: StoryImage[] };
-type VehicleStory = { title: string; subtitle: string; header: string; cover: StoryImage; blocks: StoryBlock[] };
+type VehicleStory = {
+  title: string;
+  subtitle: string;
+  header: string;
+  cover: StoryImage;
+  carouselFiles: [string, ...string[]];
+  blocks: StoryBlock[];
+};
 
 export const dynamicParams = false;
 
@@ -63,11 +71,10 @@ function StoryText({ text }: { text: string }) {
   });
 }
 
-function StoryPhoto({ photo, path, title, cover = false }: {
+function StoryPhoto({ photo, path, title }: {
   photo: StoryImage;
   path: string;
   title: string;
-  cover?: boolean;
 }) {
   const src = `${path}/story/${photo.file}`;
   const alt = photo.caption || title;
@@ -86,7 +93,6 @@ function StoryPhoto({ photo, path, title, cover = false }: {
           alt={alt}
           width={photo.width}
           height={photo.height}
-          loading={cover ? "eager" : "lazy"}
           unoptimized
           className="mx-auto h-auto max-h-[34rem] w-auto max-w-full object-contain"
         />
@@ -165,6 +171,26 @@ function StoryEntry({ block, index, path, title }: {
 
 export default async function StockVehiclePage({ params }: Props) {
   const { story, path } = await getVehicle(params);
+  const pictures = new Map([[story.cover.file, story.cover]]);
+  for (const block of story.blocks) {
+    if (block.type !== "gallery") continue;
+
+    for (const photo of block.images) {
+      pictures.set(photo.file, photo);
+    }
+  }
+
+  function carouselSlide(file: string) {
+    const photo = pictures.get(file);
+    if (!photo) throw new Error(`Missing carousel image: ${file}`);
+
+    return {
+      src: `${path}/story/${file}`,
+      caption: photo.caption?.replace(/^\d+(?:\.\d+)+\s+/, "") || "Внешний вид автомобиля",
+    };
+  }
+
+  const [first, ...others] = story.carouselFiles;
 
   return (
     <main className="min-h-screen bg-[#f4f7fb] text-[#07152f]">
@@ -184,7 +210,7 @@ export default async function StockVehiclePage({ params }: Props) {
         </header>
 
         <div className="mt-6">
-          <StoryPhoto photo={story.cover} path={path} title={story.title} cover />
+          <StockPhotoCarousel key={path} vehicle={story.title} slides={[carouselSlide(first), ...others.map(carouselSlide)]} />
         </div>
 
         <details className="mt-6 rounded-xl bg-white px-4 py-3 ring-1 ring-slate-200 sm:px-6">
